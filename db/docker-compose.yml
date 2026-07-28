@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    container_name: hotelbook-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hotelbook}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Migrations and seed data run automatically, in filename order,
+      # the first time the container starts against an empty data volume.
+      - ./migrations:/docker-entrypoint-initdb.d/migrations
+      - ./seed:/docker-entrypoint-initdb.d/seed
+      - ./init-run-order.sh:/docker-entrypoint-initdb.d/00-run-order.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app_admin} -d ${POSTGRES_DB:-hotelbook}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
