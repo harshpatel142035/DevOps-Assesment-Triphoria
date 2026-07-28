@@ -1,3 +1,18 @@
+terraform {
+  required_version = ">= 1.5.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
+  }
+}
+
 provider "aws" {
   region = var.aws_region
 }
@@ -10,6 +25,7 @@ module "network" {
   vpc_cidr               = var.vpc_cidr
   public_subnet_cidrs   = var.public_subnet_cidrs
   private_subnet_cidrs  = var.private_subnet_cidrs
+  availability_zones     = var.availability_zones
   nat_gateway_count      = 1 # single NAT for dev to save cost
   container_port         = var.container_port
   db_port                = var.db_port
