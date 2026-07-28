@@ -54,7 +54,7 @@ jobs:
           # No real AWS access is required or performed.
           AWS_ACCESS_KEY_ID: "dummy"
           AWS_SECRET_ACCESS_KEY: "dummy"
-          AWS_DEFAULT_REGION: "ap-south-1"
+          AWS_DEFAULT_REGION: "us-east-1"
 
       - name: Upload plan as workflow artifact
         uses: actions/upload-artifact@v4
