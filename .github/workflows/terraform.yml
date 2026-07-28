@@ -15,6 +15,7 @@ jobs:
     name: fmt / init / validate / plan (${{ matrix.env }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         env: [dev, prod]
     defaults:
@@ -34,8 +35,11 @@ jobs:
         run: terraform fmt -check -recursive ../../
         continue-on-error: true # report formatting issues without failing the whole job
 
+      - name: Clean any stale local terraform artifacts
+        run: rm -rf .terraform .terraform.lock.hcl terraform.tfstate terraform.tfstate.backup
+
       - name: Terraform init (no backend - plan-only review)
-        run: terraform init -backend=false
+        run: terraform init -backend=false -reconfigure
 
       - name: Terraform validate
         run: terraform validate
@@ -54,7 +58,7 @@ jobs:
           # No real AWS access is required or performed.
           AWS_ACCESS_KEY_ID: "dummy"
           AWS_SECRET_ACCESS_KEY: "dummy"
-          AWS_DEFAULT_REGION: "ap-south-1"
+          AWS_DEFAULT_REGION: "us-east-1"
 
       - name: Upload plan as workflow artifact
         uses: actions/upload-artifact@v4
